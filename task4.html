@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic To-Do List Application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+        .container {
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 30px;
+        }
+        .task-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .task-checkbox:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+        .task-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .task-item {
+            transform: translateX(100%);
+            animation: slideIn 0.5s ease-out forwards;
+        }
+        @keyframes slideIn {
+            to {
+                transform: translateX(0);
+            }
+        }
+        .delete-btn {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .task-item:hover .delete-btn {
+            opacity: 1;
+        }
+        .fade-out {
+            animation: fadeOut 0.4s ease-out forwards;
+        }
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+    <div class="container bg-white rounded-xl shadow-2xl p-8">
+        <h1 class="text-4xl font-extrabold text-center text-gray-800 mb-8 text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-pink-500">
+            My Dynamic To-Do List
+        </h1>
+        <form id="taskForm" class="mb-8">
+            <div class="flex flex-col md:flex-row gap-4">
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="What task needs to be done today?"
+                    class="flex-1 px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-purple-200 focus:border-purple-400 shadow-lg"
+                    required
+                >
+                <button
+                    type="submit"
+                    class="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-300"
+                >
+                    Add Task
+                </button>
+            </div>
+        </form>
+        <ul id="taskList" class="space-y-4">
+        </ul>
+        <div id="noTasks" class="text-center text-gray-500 mt-12 text-lg font-medium">
+            <img src="https://placehold.co/400x300/cccccc/ffffff?text=No+Tasks+Yet&font=arial" alt="Empty state illustration showing a clean desk with note and pen, symbolizing productivity and readiness to add tasks" class="mx-auto mb-4 rounded-lg shadow-md" />
+            Your to-do list is empty! Start by adding a task above.
+        </div>
+    </div>
+
+    <script>
+        const taskForm = document.getElementById('taskForm');
+        const taskInput = document.getElementById('taskInput');
+        const taskList = document.getElementById('taskList');
+        const noTasks = document.getElementById('noTasks');
+        function addTask(text) {
+            const li = document.createElement('li');
+            li.className = 'task-item flex items-center gap-4 p-6 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl shadow-lg';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'task-checkbox';
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) {
+                    textSpan.classList.add('line-through', 'text-gray-400');
+                    li.style.transition = 'opacity 0.5s';
+                    setTimeout(() => {
+                        if (confirm('Marked as complete. Remove this task?')) {
+                            removeTask(li);
+                        } else {
+                            checkbox.checked = false;
+                            textSpan.classList.remove('line-through', 'text-gray-400');
+                        }
+                    }, 500);
+                }
+            });
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = text;
+            textSpan.className = 'flex-1 text-lg font-medium cursor-pointer hover:text-purple-600 transition';
+            textSpan.addEventListener('click', () => {
+                checkbox.checked = !checkbox.checked;
+                checkbox.dispatchEvent(new Event('change'));
+            });
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Remove';
+            deleteBtn.className = 'delete-btn bg-red-500 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition duration-300 shadow-md';
+            deleteBtn.addEventListener('click', () => removeTask(li));
+
+            li.appendChild(checkbox);
+            li.appendChild(textSpan);
+            li.appendChild(deleteBtn);
+            taskList.appendChild(li);
+
+            updateNoTasks();
+            taskInput.focus();
+        }
+        function removeTask(li) {
+            li.classList.add('fade-out');
+            setTimeout(() => {
+                taskList.removeChild(li);
+                updateNoTasks();
+            }, 400);
+        }
+        function updateNoTasks() {
+            noTasks.style.display = taskList.children.length === 0 ? 'block' : 'none';
+        }
+
+       
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = taskInput.value.trim();
+            if (text) {
+                addTask(text);
+                taskInput.value = '';
+                taskInput.focus();
+            }
+        });
+
+
+        updateNoTasks();
+    </script>
+</body>
+</html>
+</content>
+</create_file>
